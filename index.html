@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Thee(Wave)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'IBM Plex Sans Thai', 'Prompt', sans-serif;
+      background: #0d1629;
+      color: #fff;
+      user-select: none;
+    }
+
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 75% 18%, rgba(255, 245, 214, 0.22) 0%, rgba(255, 245, 214, 0.05) 18%, transparent 45%),
+        radial-gradient(ellipse at 50% 95%, rgba(220, 236, 255, 0.28) 0%, rgba(130, 165, 215, 0.08) 42%, transparent 72%),
+        linear-gradient(180deg, #0b1326 0%, #162447 45%, #243b67 78%, #5b78a3 100%);
+      z-index: 0;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 16px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      z-index: 10;
+      pointer-events: none;
+      padding: 0 56px;
+    }
+
+    .top-header h1 {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: #fff8e7;
+      text-shadow: 0 2px 12px rgba(255, 224, 150, 0.45);
+    }
+
+    .top-header p {
+      font-size: 0.76rem;
+      color: rgba(235, 243, 255, 0.82);
+      margin-top: 3px;
+    }
+
+    .top-bgm-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 15;
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: rgba(18, 30, 56, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .top-bgm-btn:active {
+      transform: scale(0.94);
+    }
+
+    .top-bgm-btn.music-on {
+      background: rgba(180, 220, 255, 0.35);
+      border-color: #cde6ff;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(175, 220, 255, 0.65);
+    }
+
+    .bottom-controls {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      width: 95vw;
+      max-width: 560px;
+    }
+
+    .ctrl-btn {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(18, 30, 56, 0.62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.8rem;
+      padding: 9px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .ctrl-btn.icon-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #f3d28f, #d9a453);
+      color: #2c1e0c;
+      font-weight: 600;
+      border-color: rgba(255, 245, 210, 0.8);
+    }
+
+    .ctrl-btn.wind-active {
+      background: rgba(180, 220, 255, 0.35);
+      border-color: #cde6ff;
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(175, 220, 255, 0.65);
+    }
+
+    .toast-badge {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(16, 29, 54, 0.86);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      color: #fff7e0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    .toast-badge.show {
+      opacity: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(6, 12, 24, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .letter-card {
+      width: 100%;
+      max-width: 350px;
+      background: #fffaf0;
+      color: #3a2e22;
+      border-radius: 18px;
+      padding: 24px 20px 20px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(212, 175, 110, 0.45);
+      animation: popUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    @keyframes popUp {
+      from { transform: translateY(18px) scale(0.94); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .wax-seal {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #d94a4a, #9e1f1f);
+      color: #ffe8b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      margin: -42px auto 12px;
+      box-shadow: 0 4px 12px rgba(158, 31, 31, 0.45);
+      border: 2px solid #f7e6c4;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      border: none;
+      background: transparent;
+      color: #8b7760;
+      font-size: 1.35rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .letter-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      color: #5c4026;
+      margin-bottom: 10px;
+    }
+
+    .letter-desc {
+      font-size: 0.78rem;
+      color: #7c644b;
+      text-align: center;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .letter-body {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: #3f3327;
+      min-height: 76px;
+      text-align: center;
+      white-space: pre-wrap;
+      padding: 12px 10px;
+      border-top: 1px dashed rgba(180, 145, 95, 0.45);
+      border-bottom: 1px dashed rgba(180, 145, 95, 0.45);
+    }
+
+    .letter-from {
+      text-align: right;
+      font-size: 0.82rem;
+      color: #806346;
+      margin-top: 12px;
+      font-weight: 500;
+    }
+
+    .locate-inline-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid #d4b483;
+      background: #fdf3e1;
+      color: #6b4b24;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .locate-inline-btn:active {
+      transform: scale(0.97);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: #6b533b;
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .search-input {
+      width: 100%;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.88rem;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #d9c5a7;
+      background: #fff;
+      color: #3a2e22;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .search-input:focus {
+      border-color: #c89643;
+      box-shadow: 0 0 0 3px rgba(200, 150, 67, 0.16);
+    }
+
+    .form-group textarea {
+      resize: none;
+      height: 86px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 10px;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2c1e0c;
+      background: linear-gradient(135deg, #f3d28f, #d9a453);
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .archive-list {
+      margin-top: 12px;
+      max-height: 48vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-right: 4px;
+    }
+
+    .archive-item {
+      background: #fff;
+      border: 1px solid #e6d5bc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .archive-item-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .archive-item-author {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #7c5832;
+      margin-bottom: 3px;
+    }
+
+    .archive-item-msg {
+      font-size: 0.84rem;
+      color: #46382b;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .archive-locate-btn {
+      border: 1px solid #d9bf94;
+      background: #fdf4e4;
+      color: #6b4b24;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .archive-empty {
+      text-align: center;
+      font-size: 0.84rem;
+      color: #9b856d;
+      padding: 20px 0;
+    }
+
+    .globe-modal-card {
+      width: 100%;
+      max-width: 365px;
+      background: linear-gradient(180deg, rgba(16, 29, 54, 0.95), rgba(9, 16, 33, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 18px 16px 20px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: popUp 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .globe-modal-card .close-btn {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .globe-title {
+      font-family: 'Prompt', sans-serif;
+      font-size: 1rem;
+      color: #fff8e7;
+      font-weight: 500;
+    }
+
+    .globe-subtitle {
+      font-size: 0.73rem;
+      color: rgba(220, 236, 255, 0.8);
+      margin-top: 2px;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    #globeCanvas {
+      width: 100%;
+      max-width: 280px;
+      height: 290px;
+      display: block;
+      margin: 0 auto;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #globeCanvas:active {
+      cursor: grabbing;
+    }
+
+    .globe-wish-box {
+      margin: 4px auto 12px;
+      padding: 10px 14px;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 240, 200, 0.24);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: #fff6e0;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .globe-wish-box.pop {
+      animation: popUp 0.28s ease;
+    }
+
+    .globe-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .shake-btn {
+      border: 1px solid rgba(255, 244, 210, 0.7);
+      background: linear-gradient(135deg, #f3d28f, #d9a453);
+      color: #2c1e0c;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 164, 83, 0.3);
+    }
+
+    .add-globe-btn {
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: 'IBM Plex Sans Thai', sans-serif;
+      font-size: 0.8rem;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .shake-btn:active,
+    .add-globe-btn:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes shakeGlobe {
+      0% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    .shaking {
+      animation: shakeGlobe 0.48s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bg-layer"></div>
+  <div id="canvas-container"></div>
+
+  <!-- เพลงพื้นหลังคลอๆ (เข้าปุ๊บเปิดเลย) -->
+  <audio
+    id="bgmAudio"
+    src="https://www.image2url.com/r2/default/audio/1798171132619-a616ce01-8258-4209-93d7-4d49534fc153.mp3"
+    autoplay
+    loop
+    preload="auto"
+  ></audio>
+
+  <button id="bgmBtn" class="top-bgm-btn" title="เปิด/ปิดเพลงคลอ" aria-label="เปิด/ปิดเพลงคลอ">♪</button>
+
+  <div class="top-header">
+    <h1>Christmas Thee(Wave)</h1>
+    <p>เขียนคำอวยพรขึ้นต้นไม้ • ลากเพื่อหมุนดูรอบๆ</p>
+  </div>
+
+  <div id="toastBadge" class="toast-badge"></div>
+
+  <div class="bottom-controls">
+    <button id="openWriteBtn" class="ctrl-btn primary">+ เขียนจดหมาย</button>
+    <button id="windBtn" class="ctrl-btn icon-btn" title="สลับความแรงลมหิมะ" aria-label="สลับความแรงลมหิมะ">❄</button>
+    <button id="locateMyBtn" class="ctrl-btn icon-btn" title="ส่องจดหมายตัวเอง" aria-label="ส่องจดหมายตัวเอง">📌</button>
+    <button id="archiveBtn" class="ctrl-btn">รวมจดหมาย</button>
+    <button id="globeBtn" class="ctrl-btn">ลูกแก้วหิมะ ✦</button>
+  </div>
+
+  <!-- โมดอลเปิดอ่านจดหมาย -->
+  <div id="readModal" class="modal-backdrop">
+    <div class="letter-card">
+      <div class="wax-seal">✦</div>
+      <button class="close-btn" id="closeReadBtn" aria-label="ปิด">&times;</button>
+      <div class="letter-title">จดหมายคำอวยพร</div>
+      <div class="letter-body" id="readMessage"></div>
+      <div class="letter-from" id="readAuthor"></div>
+      <button id="locateFromReadBtn" class="locate-inline-btn">📌 ส่องตำแหน่งซองนี้บนต้นไม้</button>
+    </div>
+  </div>
+
+  <!-- โมดอลเขียนจดหมายใหม่ -->
+  <div id="writeModal" class="modal-backdrop">
+    <div class="letter-card">
+      <div class="wax-seal">♡</div>
+      <button class="close-btn" id="closeWriteBtn" aria-label="ปิด">&times;</button>
+      <div class="letter-title">ฝากจดหมายขึ้นต้นไม้</div>
+      <form id="wishForm">
+        <div class="form-group">
+          <label for="wishAuthor">จากชื่อ</label>
+          <input type="text" id="wishAuthor" maxlength="24" placeholder="ใส่ชื่อของคุณ" required />
+        </div>
+        <div class="form-group">
+          <label for="wishText">ข้อความอวยพร</label>
+          <textarea id="wishText" maxlength="300" placeholder="เขียนคำอวยพร..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">ปล่อยจดหมายลอยขึ้นต้นไม้</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- โมดอลรวมจดหมาย & ค้นหา -->
+  <div id="archiveModal" class="modal-backdrop">
+    <div class="letter-card">
+      <div class="wax-seal">✦</div>
+      <button class="close-btn" id="closeArchiveBtn" aria-label="ปิด">&times;</button>
+      <div class="letter-title">รวมจดหมายทั้งหมด (<span id="wishCount">0</span>)</div>
+      <input type="text" id="searchInput" class="search-input" placeholder="ส่องหาจากชื่อ หรือข้อความในจดหมาย..." />
+      <div id="archiveList" class="archive-list"></div>
+    </div>
+  </div>
+
+  <!-- โมดอลลูกแก้วหิมะ TheeWave -->
+  <div id="globeModal" class="modal-backdrop">
+    <div class="globe-modal-card">
+      <button class="close-btn" id="closeGlobeBtn" aria-label="ปิด">&times;</button>
+      <div class="globe-title">ลูกแก้วหิมะ ✦</div>
+      <div class="globe-subtitle">กดเขย่าเพื่อสุ่มอ่านคำอวยพรที่มีคนฝากไว้<br/>หรือกดเพิ่มคำอวยพรไว้ให้คนอื่นสุ่มเจอก็ได้นะ</div>
+      <canvas id="globeCanvas" width="320" height="330"></canvas>
+      <div id="globeWishBox" class="globe-wish-box">กดเขย่าลูกแก้วเพื่อรับคำอวยพร ✦</div>
+      <div class="globe-actions">
+        <button id="shakeBtn" class="shake-btn">เขย่าสุ่มคำอวยพร</button>
+        <button id="openAddGlobeBtn" class="add-globe-btn">+ เพิ่มคำอวยพร</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- โมดอลเพิ่มคำอวยพรลงลูกแก้วหิมะ -->
+  <div id="addGlobeModal" class="modal-backdrop">
+    <div class="letter-card">
+      <div class="wax-seal">♡</div>
+      <button class="close-btn" id="closeAddGlobeBtn" aria-label="ปิด">&times;</button>
+      <div class="letter-title">ฝากคำอวยพรลงลูกแก้วหิมะ</div>
+      <div class="letter-desc">ส่วนนี้แยกจากจดหมายบนต้นไม้นะ — อยากอวยพรอะไรกับคนที่มาสุ่มคำอวยพรของลูกแก้วหิมะ หรืออยากบอกอะไรฝากไว้ตรงนี้ได้เลย</div>
+      <form id="globeWishForm">
+        <div class="form-group">
+          <label for="globeWishInput">คำอวยพร / ข้อความที่อยากบอก</label>
+          <textarea id="globeWishInput" maxlength="300" placeholder="เช่น ขอให้ปีนี้ใจดีกับเธอเยอะๆ กินอิ่มนอนหลับนะ..." required></textarea>
+        </div>
+        <button type="submit" class="submit-btn">ใส่ลงลูกแก้วหิมะ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Three.js importmap -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // ----- เพลงพื้นหลังคลอๆ (เข้าปุ๊บเปิดเลย + ปุ่มด้านบน) -----
+    const bgmAudio = document.getElementById('bgmAudio');
+    const bgmBtn = document.getElementById('bgmBtn');
+    bgmAudio.volume = 0.28;
+    let userMuted = false;
+
+    function syncBgmUi() {
+      const playing = !bgmAudio.paused;
+      bgmBtn.classList.toggle('music-on', playing);
+    }
+
+    async function tryAutoplayBgm() {
+      if (userMuted) return;
+      try {
+        await bgmAudio.play();
+      } catch (_) {}
+      syncBgmUi();
+    }
+
+    bgmAudio.addEventListener('play', syncBgmUi);
+    bgmAudio.addEventListener('pause', syncBgmUi);
+
+    bgmBtn.addEventListener('click', async () => {
+      if (bgmAudio.paused) {
+        userMuted = false;
+        try { await bgmAudio.play(); } catch (_) {}
+      } else {
+        userMuted = true;
+        bgmAudio.pause();
+      }
+      syncBgmUi();
+    });
+
+    const unlockOnce = () => {
+      tryAutoplayBgm();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    window.addEventListener('keydown', unlockOnce, { passive: true });
+    tryAutoplayBgm();
+
+    // ----- Firebase SDK 13.5.1 (theec-5b660) -----
+    const firebaseConfig = {
+      apiKey: "AIzaSyB02cpklLO8qHzw-XNy6hY0z6iMu_S7Ai0",
+      authDomain: "theec-5b660.firebaseapp.com",
+      projectId: "theec-5b660",
+      storageBucket: "theec-5b660.firebasestorage.app",
+      messagingSenderId: "245417205617",
+      appId: "1:245417205617:web:9ee30685b833dbbfa720d0",
+      measurementId: "G-4QQ8C21HFJ"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    try { getAnalytics(app); } catch (_) {}
+
+    const MY_LAST_WISH_KEY = 'theewave_my_last_wish_id';
+    let myLastWishId = localStorage.getItem(MY_LAST_WISH_KEY) || null;
+    let myLastEnvelope = null;
+    let currentReadEnvelope = null;
+    let highlightEnvelope = null;
+    let highlightUntil = 0;
+
+    // ----- คลังจดหมายบนต้นไม้ (ออนไลน์ถาวรผ่าน Firestore) -----
+    const wishes = [];
+
+    // ----- คลังคำอวยพรในลูกแก้วหิมะ (ออนไลน์ถาวรผ่าน Firestore) -----
+    const defaultGlobeBlessings = [
+      "ขอให้ปีหน้าใจดีกับเธอเยอะๆ เลยนะ อะไรที่เคยเหนื่อยก็ขอให้เบาลง",
+      "กินอิ่มนอนหลับ อย่าลืมดูแลตัวเองด้วยนะ ขอให้มีวันที่ดีทุกๆ วันเลย",
+      "ปีที่ผ่านมาเก่งมากกกนะ ปีหน้าก็ค่อยๆ เดินไป ช้าแต่ชัวร์",
+      "ขอให้เจอแต่คนน่ารักๆ เจอเรื่องที่ทำให้ยิ้มได้บ่อยๆ นะ",
+      "เรื่องที่กำลังพยายามอยู่ตอนนี้ ขอให้มันออกมาดีอย่างที่ตั้งใจไว้เลย",
+      "อากาศหนาวแล้ว ระวังไม่สบายด้วยนะ ขอให้คริสต์มาสนี้เป็นวันที่อุ่นกายอุ่นใจ",
+      "ถ้าวันไหนเหนื่อยก็พักก่อนได้เลย ขอให้มีแรงกลับมาสดใสได้ไวๆ นะ",
+      "ขอให้มีแต่เรื่องน่าดีใจเข้ามาในชีวิต แล้วก็อย่าลืมให้รางวัลตัวเองด้วยยย",
+      "ขอบคุณที่ยังอยู่ตรงนี้มาจนถึงปลายปีนะ ขอให้ปีหน้าเป็นปีที่มีความสุขมากขึ้น",
+      "Merry Christmas นะ"
+    ];
+    const globeBlessings = [...defaultGlobeBlessings];
+
+    // ----- ตั้งค่า Scene / Camera / Renderer -----
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x1e3054, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 3.4, 9.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 2.25, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enablePan = false;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 15;
+    controls.maxPolarAngle = Math.PI / 2 + 0.02;
+    controls.minPolarAngle = Math.PI / 4.2;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.52;
+
+    // ----- แสงสว่าง -----
+    scene.add(new THREE.AmbientLight(0xe4eeff, 1.2));
+
+    const moonLight = new THREE.DirectionalLight(0xfff4d6, 2.0);
+    moonLight.position.set(6, 10, 6);
+    scene.add(moonLight);
+
+    const rimLight = new THREE.DirectionalLight(0xb8e1ff, 1.3);
+    rimLight.position.set(-6, 5, -5);
+    scene.add(rimLight);
+
+    const frontSheenLight = new THREE.PointLight(0xffe7c2, 2.2, 12);
+    frontSheenLight.position.set(3, 3.2, 4.5);
+    scene.add(frontSheenLight);
+
+    const starPointLight = new THREE.PointLight(0xffdf8e, 3.0, 10);
+    starPointLight.position.set(0, 5.4, 0);
+    scene.add(starPointLight);
+
+    // ----- เนินหิมะด้านล่าง -----
+    const groundMat = new THREE.MeshStandardMaterial({
+      color: 0xeef5ff,
+      roughness: 0.72,
+      metalness: 0.08
+    });
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(22, 64), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.05;
+    scene.add(ground);
+
+    const moundGeo = new THREE.SphereGeometry(3.0, 32, 16);
+    moundGeo.scale(1.35, 0.16, 1.35);
+    const mound = new THREE.Mesh(moundGeo, groundMat);
+    mound.position.y = -0.25;
+    scene.add(mound);
+
+    // ----- ดาวระยิบระยับบนพื้นหลังท้องฟ้า -----
+    const bgStarsGeo = new THREE.BufferGeometry();
+    const bgStarsCount = 260;
+    const bgStarsPos = new Float32Array(bgStarsCount * 3);
+    for (let i = 0; i < bgStarsCount; i++) {
+      const r = 18 + Math.random() * 25;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.random() * (Math.PI * 0.45);
+      bgStarsPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      bgStarsPos[i * 3 + 1] = 2 + r * Math.cos(phi);
+      bgStarsPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    }
+    bgStarsGeo.setAttribute('position', new THREE.BufferAttribute(bgStarsPos, 3));
+    scene.add(new THREE.Points(bgStarsGeo, new THREE.PointsMaterial({
+      color: 0xfff8e0,
+      size: 0.16,
+      transparent: true,
+      opacity: 0.85
+    })));
+
+    // ----- ดวงจันทร์นวลๆ -----
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfff5d6 })
+    );
+    moon.position.set(6.5, 9.2, -16);
+    scene.add(moon);
+
+    // ----- ต้นคริสต์มาส 3D -----
+    const treeGroup = new THREE.Group();
+    scene.add(treeGroup);
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.20, 0.28, 0.95, 24),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x76503a,
+        roughness: 0.35,
+        clearcoat: 0.6,
+        clearcoatRoughness: 0.25
+      })
+    );
+    trunk.position.y = 0.42;
+    treeGroup.add(trunk);
+
+    function createCrispTierGeometry(maxRadius, height) {
+      const pts = [];
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        let r;
+        if (t < 0.08) {
+          r = maxRadius * (0.86 + 0.14 * (t / 0.08));
+        } else {
+          const k = (t - 0.08) / 0.92;
+          r = maxRadius * Math.pow(1 - k, 0.92);
+        }
+        pts.push(new THREE.Vector2(Math.max(r, 0.002), t * height));
+      }
+      const geo = new THREE.LatheGeometry(pts, 40);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    const leafColors = [0x268265, 0x2e9474, 0x36a481, 0x41b590, 0x4fc59f, 0x62d4af];
+    const sheenColors = [0xa8ffe6, 0xffeaf8, 0xc2f2ff, 0xfff5c4, 0xdcf7ff, 0xffffff];
+
+    for (let i = 0; i < 6; i++) {
+      const radius = 1.48 - i * 0.21;
+      const height = 1.38 - i * 0.085;
+      const tierGeo = createCrispTierGeometry(radius, height);
+      const tierMat = new THREE.MeshPhysicalMaterial({
+        color: leafColors[i],
+        roughness: 0.15,
+        metalness: 0.22,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.06,
+        iridescence: 0.85,
+        iridescenceIOR: 1.42,
+        iridescenceThicknessRange: [180, 520],
+        emissive: 0x0f3b2c,
+        emissiveIntensity: 0.18,
+        sheen: 0.55,
+        sheenColor: new THREE.Color(sheenColors[i]),
+        sheenRoughness: 0.25
+      });
+
+      const tierMesh = new THREE.Mesh(tierGeo, tierMat);
+      tierMesh.position.y = 0.58 + i * 0.66;
+      treeGroup.add(tierMesh);
+
+      const rim = new THREE.Mesh(
+        new THREE.TorusGeometry(radius * 0.94, 0.036, 12, 42),
+        new THREE.MeshPhysicalMaterial({
+          color: 0xf7fbff,
+          roughness: 0.14,
+          metalness: 0.1,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.06,
+          iridescence: 0.65
+        })
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = 0.58 + i * 0.66 + 0.085;
+      treeGroup.add(rim);
+    }
+
+    const starShape = new THREE.Shape();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? 0.34 : 0.14;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    starShape.closePath();
+    const starMesh = new THREE.Mesh(
+      new THREE.ExtrudeGeometry(starShape, {
+        depth: 0.08,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.025,
+        bevelSegments: 3
+      }),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xffe48f,
+        emissive: 0xffc845,
+        emissiveIntensity: 1.15,
+        roughness: 0.1,
+        metalness: 0.55,
+        clearcoat: 1.0
+      })
+    );
+    starMesh.position.set(0, 5.22, -0.04);
+    starMesh.rotation.z = Math.PI;
+    treeGroup.add(starMesh);
+
+    const ornamentColors = [0xffb3c6, 0xffe599, 0xa8dadc, 0xffd6a5, 0xe0c3fc, 0xffffff];
+    const ornamentGeo = new THREE.SphereGeometry(0.095, 24, 24);
+    for (let i = 0; i < 20; i++) {
+      const t = i / 20;
+      const angle = i * 2.39996;
+      const y = 1.0 + t * 3.5;
+      const maxR = 1.42 * (1 - t * 0.8);
+      const ball = new THREE.Mesh(ornamentGeo, new THREE.MeshPhysicalMaterial({
+        color: ornamentColors[i % ornamentColors.length],
+        roughness: 0.08,
+        metalness: 0.35,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        iridescence: 0.85
+      }));
+      ball.position.set(Math.cos(angle) * maxR, y, Math.sin(angle) * maxR);
+      treeGroup.add(ball);
+    }
+
+    const lightsCount = 54;
+    const lightsPos = new Float32Array(lightsCount * 3);
+    for (let i = 0; i < lightsCount; i++) {
+      const t = i / lightsCount;
+      const angle = t * Math.PI * 10;
+      const y = 0.84 + t * 3.95;
+      const r = (1.46 * (1 - t * 0.82)) + 0.07;
+      lightsPos[i * 3] = Math.cos(angle) * r;
+      lightsPos[i * 3 + 1] = y;
+      lightsPos[i * 3 + 2] = Math.sin(angle) * r;
+    }
+    const lightsGeo = new THREE.BufferGeometry();
+    lightsGeo.setAttribute('position', new THREE.BufferAttribute(lightsPos, 3));
+    const lightsMat = new THREE.PointsMaterial({
+      color: 0xffe8a3,
+      size: 0.13,
+      transparent: true,
+      opacity: 0.95
+    });
+    treeGroup.add(new THREE.Points(lightsGeo, lightsMat));
+
+    const glitterCount = 180;
+    const glitterPos = new Float32Array(glitterCount * 3);
+    for (let i = 0; i < glitterCount; i++) {
+      const t = Math.random();
+      const angle = Math.random() * Math.PI * 2;
+      const y = 0.68 + t * 4.2;
+      const r = (1.44 * (1 - t * 0.84)) + 0.04 + Math.random() * 0.07;
+      glitterPos[i * 3] = Math.cos(angle) * r;
+      glitterPos[i * 3 + 1] = y;
+      glitterPos[i * 3 + 2] = Math.sin(angle) * r;
+    }
+    const glitterGeo = new THREE.BufferGeometry();
+    glitterGeo.setAttribute('position', new THREE.BufferAttribute(glitterPos, 3));
+    const glitterMat = new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.072,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const glitterPoints = new THREE.Points(glitterGeo, glitterMat);
+    treeGroup.add(glitterPoints);
+
+    [
+      { x: -0.92, z: 0.78, w: 0.50, h: 0.40, d: 0.50, color: 0xe6a4b4 },
+      { x: 0.86, z: 0.70, w: 0.56, h: 0.36, d: 0.44, color: 0x9ec5ab },
+      { x: 0.08, z: -1.02, w: 0.44, h: 0.46, d: 0.44, color: 0xf4d38c }
+    ].forEach(g => {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(g.w, g.h, g.d),
+        new THREE.MeshPhysicalMaterial({ color: g.color, roughness: 0.25, clearcoat: 0.7 })
+      );
+      box.position.set(g.x, g.h / 2 - 0.02, g.z);
+      box.rotation.y = Math.random() * 1.2;
+      treeGroup.add(box);
+    });
+
+    // ----- สแตนดี้ 2 ข้างต้นคริสต์มาส (ขนาดเกือบเท่าต้นไม้ แต่เล็กกว่าเล็กน้อย) -----
+    function createStandee({ url, x, z, rotY, width, height, fallbackColor }) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      group.rotation.y = rotY;
+
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(width * 0.86, 0.14, 0.42),
+        new THREE.MeshStandardMaterial({ color: 0xf6ebd2, roughness: 0.45, metalness: 0.12 })
+      );
+      base.position.y = 0.07;
+      group.add(base);
+
+      const frameMat = new THREE.MeshStandardMaterial({ color: 0xfff5dc, roughness: 0.35 });
+      const border = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.12, height + 0.12, 0.07),
+        frameMat
+      );
+      border.position.y = 0.14 + height / 2;
+      group.add(border);
+
+      const faceMat = new THREE.MeshStandardMaterial({
+        color: fallbackColor,
+        roughness: 0.32,
+        side: THREE.DoubleSide
+      });
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), faceMat);
+      panel.position.set(0, 0.14 + height / 2, 0.042);
+      group.add(panel);
+
+      const backPanel = new THREE.Mesh(new THREE.PlaneGeometry(width, height), faceMat);
+      backPanel.rotation.y = Math.PI;
+      backPanel.position.set(0, 0.14 + height / 2, -0.042);
+      group.add(backPanel);
+
+      const loader = new THREE.TextureLoader();
+      loader.setCrossOrigin('anonymous');
+      loader.load(
+        url,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          faceMat.map = tex;
+          faceMat.color.setHex(0xffffff);
+          faceMat.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            const tex = new THREE.Texture(img);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.needsUpdate = true;
+            faceMat.map = tex;
+            faceMat.color.setHex(0xffffff);
+            faceMat.needsUpdate = true;
+          };
+          img.src = url;
+        }
+      );
+
+      scene.add(group);
+      return group;
+    }
+
+    createStandee({
+      url: 'https://i.postimg.cc/XYnD7hwM/IMG-1470.avif',
+      x: -2.65,
+      z: -0.35,
+      rotY: 0.32,
+      width: 1.95,
+      height: 4.35,
+      fallbackColor: 0xdbeafe
+    });
+
+    createStandee({
+      url: 'https://i.postimg.cc/6Q3jCvb9/IMG-1471.avif',
+      x: 2.65,
+      z: -0.35,
+      rotY: -0.32,
+      width: 1.95,
+      height: 4.35,
+      fallbackColor: 0xfce7f3
+    });
+
+    // ----- ซองจดหมายลอย 3D -----
+    const envelopesGroup = new THREE.Group();
+    scene.add(envelopesGroup);
+    const envelopeMeshes = [];
+
+    function createEnvelopeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 170;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff9ec';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = '#d9bf94';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(3, 3, c.width - 6, c.height - 6);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(128, 96);
+      ctx.lineTo(256, 0);
+      ctx.strokeStyle = '#cfb080';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(128, 94, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#b92b2b';
+      ctx.fill();
+      ctx.fillStyle = '#ffe9b8';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('✦', 128, 95);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const envTexture = createEnvelopeTexture();
+    const envGeo = new THREE.BoxGeometry(0.68, 0.45, 0.04);
+
+    function addEnvelope(wish, index, total) {
+      const envSideMat = new THREE.MeshStandardMaterial({ color: 0xf4e4c1, roughness: 0.6 });
+      const envFaceMat = new THREE.MeshStandardMaterial({
+        map: envTexture,
+        roughness: 0.4,
+        emissive: 0xffe6b3,
+        emissiveIntensity: 0.14
+      });
+      const mesh = new THREE.Mesh(envGeo, [
+        envSideMat, envSideMat, envSideMat, envSideMat,
+        envFaceMat, envFaceMat
+      ]);
+      const angle = (index / Math.max(total, 1)) * Math.PI * 2;
+      const radius = 2.02 + (index % 2) * 0.4;
+      const baseY = 1.55 + (index % 3) * 0.95;
+      mesh.userData = {
+        wish,
+        faceMat: envFaceMat,
+        angle,
+        radius,
+        baseY,
+        floatOffset: (index * 1.37) % (Math.PI * 2),
+        speed: 0.16 + (index % 3) * 0.025
+      };
+      envelopesGroup.add(mesh);
+      envelopeMeshes.push(mesh);
+      wish._mesh = mesh;
+      if (wish.id && wish.id === myLastWishId) {
+        myLastEnvelope = mesh;
+      }
+      return mesh;
+    }
+
+    function rebuildEnvelopes() {
+      while (envelopesGroup.children.length > 0) {
+        envelopesGroup.remove(envelopesGroup.children[0]);
+      }
+      envelopeMeshes.length = 0;
+      myLastEnvelope = null;
+
+      wishes.forEach((wish, idx) => {
+        const mesh = addEnvelope(wish, idx, wishes.length);
+        if (wish.id && wish.id === myLastWishId) {
+          myLastEnvelope = mesh;
+        }
+      });
+      wishCount.textContent = wishes.length;
+      if (archiveModal.classList.contains('open')) {
+        renderArchiveList(searchInput.value);
+      }
+    }
+
+    const toastBadge = document.getElementById('toastBadge');
+    let toastTimer = null;
+    function showToast(text, duration = 2600) {
+      toastBadge.textContent = text;
+      toastBadge.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        if (strongWind) {
+          toastBadge.textContent = '❄ ลมหิมะแรง';
+        } else {
+          toastBadge.classList.remove('show');
+        }
+      }, duration);
+    }
+
+    let focusTargetPos = null;
+    let focusLookAt = null;
+
+    function locateEnvelope(mesh) {
+      if (!mesh) {
+        showToast('📌 ยังไม่มีจดหมายของคุณ ลองเขียนก่อนนะ');
+        return;
+      }
+      highlightEnvelope = mesh;
+      highlightUntil = performance.now() + 4200;
+
+      const p = mesh.position.clone();
+      const dir = new THREE.Vector3(p.x, 0, p.z).normalize();
+      if (dir.lengthSq() < 0.001) dir.set(0, 0, 1);
+
+      focusLookAt = p.clone();
+      focusTargetPos = p.clone().addScaledVector(dir, 3.2);
+      focusTargetPos.y = Math.max(1.8, p.y + 0.35);
+
+      controls.autoRotate = false;
+      showToast('📌 ส่องเจอตำแหน่งจดหมายแล้ว', 3200);
+    }
+
+    // ----- หิมะตกฉากหลัก -----
+    const snowCount = 750;
+    const snowPos = new Float32Array(snowCount * 3);
+    const snowVel = [];
+    for (let i = 0; i < snowCount; i++) {
+      snowPos[i * 3] = (Math.random() - 0.5) * 24;
+      snowPos[i * 3 + 1] = Math.random() * 14;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+      snowVel.push({ y: 0.015 + Math.random() * 0.025, drift: Math.random() * Math.PI * 2 });
+    }
+    const snowGeo = new THREE.BufferGeometry();
+    snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+    scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({
+      color: 0xffffff,
+      size: 0.09,
+      transparent: true,
+      opacity: 0.85
+    })));
+
+    let strongWind = false;
+    let windBoost = 0;
+    const windBtn = document.getElementById('windBtn');
+
+    windBtn.addEventListener('click', () => {
+      strongWind = !strongWind;
+      windBtn.classList.toggle('wind-active', strongWind);
+      if (strongWind) {
+        toastBadge.textContent = '❄ ลมหิมะแรง';
+        toastBadge.classList.add('show');
+      } else {
+        showToast('❄ ลมหิมะเบา', 1500);
+      }
+    });
+
+    // ----- กดซองจดหมายเพื่อเปิดอ่าน -----
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      focusTargetPos = null;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.abs(e.clientX - pointerDownPos.x) > 8 || Math.abs(e.clientY - pointerDownPos.y) > 8) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(envelopeMeshes);
+      if (hits.length > 0) openReadModal(hits[0].object.userData.wish);
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      renderer.domElement.style.cursor = raycaster.intersectObjects(envelopeMeshes).length > 0 ? 'pointer' : 'grab';
+    });
+
+    // ----- โมดอลอ่าน / เขียน / รวมจดหมาย -----
+    const readModal = document.getElementById('readModal');
+    const writeModal = document.getElementById('writeModal');
+    const archiveModal = document.getElementById('archiveModal');
+    const globeModal = document.getElementById('globeModal');
+    const addGlobeModal = document.getElementById('addGlobeModal');
+
+    const readMessage = document.getElementById('readMessage');
+    const readAuthor = document.getElementById('readAuthor');
+    const searchInput = document.getElementById('searchInput');
+    const archiveList = document.getElementById('archiveList');
+    const wishCount = document.getElementById('wishCount');
+
+    function openReadModal(wish) {
+      currentReadEnvelope = wish._mesh || null;
+      readMessage.textContent = wish.message;
+      readAuthor.textContent = `— จาก ${wish.author}`;
+      readModal.classList.add('open');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderArchiveList(keyword = '') {
+      const q = keyword.trim().toLowerCase();
+      wishCount.textContent = wishes.length;
+      archiveList.innerHTML = '';
+
+      if (wishes.length === 0) {
+        archiveList.innerHTML = `<div class="archive-empty">ยังไม่มีจดหมายเลย ลองกด "+ เขียนจดหมาย" เป็นฉบับแรกดูนะ ✦</div>`;
+        return;
+      }
+
+      const filtered = wishes.filter(w =>
+        w.author.toLowerCase().includes(q) || w.message.toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        archiveList.innerHTML = `<div class="archive-empty">ไม่พบจดหมายที่ค้นหา</div>`;
+        return;
+      }
+
+      filtered.slice().reverse().forEach(w => {
+        const item = document.createElement('div');
+        item.className = 'archive-item';
+        item.innerHTML = `
+          <div class="archive-item-main">
+            <div class="archive-item-author">✦ ${escapeHtml(w.author)}</div>
+            <div class="archive-item-msg">${escapeHtml(w.message)}</div>
+          </div>
+          <button class="archive-locate-btn" type="button">📌 ส่อง</button>
+        `;
+        item.querySelector('.archive-item-main').addEventListener('click', () => {
+          archiveModal.classList.remove('open');
+          openReadModal(w);
+        });
+        item.querySelector('.archive-locate-btn').addEventListener('click', () => {
+          archiveModal.classList.remove('open');
+          locateEnvelope(w._mesh);
+        });
+        archiveList.appendChild(item);
+      });
+    }
+
+    document.getElementById('closeReadBtn').addEventListener('click', () => readModal.classList.remove('open'));
+    readModal.addEventListener('click', (e) => { if (e.target === readModal) readModal.classList.remove('open'); });
+
+    document.getElementById('locateFromReadBtn').addEventListener('click', () => {
+      readModal.classList.remove('open');
+      locateEnvelope(currentReadEnvelope);
+    });
+
+    document.getElementById('locateMyBtn').addEventListener('click', () => {
+      locateEnvelope(myLastEnvelope);
+    });
+
+    document.getElementById('openWriteBtn').addEventListener('click', () => writeModal.classList.add('open'));
+    document.getElementById('closeWriteBtn').addEventListener('click', () => writeModal.classList.remove('open'));
+    writeModal.addEventListener('click', (e) => { if (e.target === writeModal) writeModal.classList.remove('open'); });
+
+    document.getElementById('archiveBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      renderArchiveList('');
+      archiveModal.classList.add('open');
+    });
+    document.getElementById('closeArchiveBtn').addEventListener('click', () => archiveModal.classList.remove('open'));
+    archiveModal.addEventListener('click', (e) => { if (e.target === archiveModal) archiveModal.classList.remove('open'); });
+    searchInput.addEventListener('input', (e) => renderArchiveList(e.target.value));
+
+    // ----- ซิงก์จดหมายออนไลน์แบบเรียลไทม์ (Firestore) -----
+    onSnapshot(
+      collection(db, "christmas_wishes"),
+      (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const ts =
+            d.createdAt && typeof d.createdAt.toMillis === "function"
+              ? d.createdAt.toMillis()
+              : typeof d.clientTime === "number"
+              ? d.clientTime
+              : 0;
+          list.push({
+            id: docSnap.id,
+            author: d.author || "ไม่ระบุชื่อ",
+            message: d.message || "",
+            _ts: ts
+          });
+        });
+        list.sort((a, b) => a._ts - b._ts);
+        wishes.length = 0;
+        list.forEach((w) => wishes.push(w));
+        rebuildEnvelopes();
+      },
+      (err) => {
+        console.error("Firestore wishes read error:", err);
+        showToast("อ่านคลังออนไลน์ไม่ได้ (เช็ก Rules ของ theec-5b660)", 4500);
+      }
+    );
+
+    document.getElementById('wishForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const author = document.getElementById('wishAuthor').value.trim();
+      const message = document.getElementById('wishText').value.trim();
+      if (!author || !message) return;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังส่งขึ้นต้นไม้...';
+
+      try {
+        const clientTime = Date.now();
+        const docRef = await addDoc(collection(db, "christmas_wishes"), {
+          author,
+          message,
+          clientTime,
+          createdAt: serverTimestamp()
+        });
+        myLastWishId = docRef.id;
+        localStorage.setItem(MY_LAST_WISH_KEY, docRef.id);
+        document.getElementById('wishForm').reset();
+        writeModal.classList.remove('open');
+        windBoost = 1.0;
+        showToast('ส่งจดหมายขึ้นคลังออนไลน์แล้ว ✦', 2600);
+        openReadModal({ id: docRef.id, author, message, _mesh: myLastEnvelope });
+      } catch (err) {
+        console.error("Firestore wish write error:", err);
+        showToast('บันทึกลง Firebase ไม่ผ่าน (เช็ก Rules ของ theec-5b660)', 4500);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ปล่อยจดหมายลอยขึ้นต้นไม้';
+      }
+    });
+
+    // ----- ลูป Animation 3D หลัก -----
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      const nowMs = performance.now();
+
+      lightsMat.opacity = 0.72 + Math.sin(t * 2.8) * 0.25;
+      glitterMat.opacity = 0.45 + Math.abs(Math.sin(t * 3.6)) * 0.55;
+      glitterPoints.rotation.y = t * 0.08;
+      starPointLight.intensity = 2.6 + Math.sin(t * 3.2) * 0.5;
+      starMesh.rotation.y = Math.sin(t * 0.9) * 0.25;
+
+      const targetWind = strongWind ? 1.0 : 0.0;
+      windBoost += (targetWind - windBoost) * 0.05;
+      const windX = 0.008 + windBoost * 0.14 + Math.sin(t * 0.7) * (0.008 + windBoost * 0.04);
+      const windZ = Math.cos(t * 0.5) * (0.006 + windBoost * 0.03);
+
+      envelopeMeshes.forEach((env) => {
+        const d = env.userData;
+        const isHighlighted = (env === highlightEnvelope && nowMs < highlightUntil);
+
+        if (!isHighlighted) {
+          d.angle += (d.speed + windBoost * 0.22) * 0.012;
+          d.faceMat.emissiveIntensity = 0.14;
+          env.scale.lerp(new THREE.Vector3(1, 1, 1), 0.12);
+        } else {
+          const pulse = 1.24 + Math.sin(t * 10) * 0.08;
+          env.scale.lerp(new THREE.Vector3(pulse, pulse, pulse), 0.2);
+          d.faceMat.emissiveIntensity = 0.65 + Math.sin(t * 10) * 0.25;
+        }
+
+        env.position.x = Math.cos(d.angle) * d.radius;
+        env.position.z = Math.sin(d.angle) * d.radius;
+        env.position.y = d.baseY + Math.sin(t * 1.6 + d.floatOffset) * 0.18;
+        env.lookAt(camera.position);
+        env.rotation.z = Math.sin(t * 1.8 + d.floatOffset) * (0.08 + windBoost * 0.18);
+      });
+
+      if (focusTargetPos && focusLookAt) {
+        camera.position.lerp(focusTargetPos, 0.07);
+        controls.target.lerp(focusLookAt, 0.08);
+        if (camera.position.distanceTo(focusTargetPos) < 0.08) {
+          focusTargetPos = null;
+        }
+      }
+
+      const posArr = snowGeo.attributes.position.array;
+      for (let i = 0; i < snowCount; i++) {
+        const idx = i * 3;
+        posArr[idx] += windX + Math.sin(t * 1.2 + snowVel[i].drift) * 0.006;
+        posArr[idx + 1] -= snowVel[i].y * (1 + windBoost * 0.45);
+        posArr[idx + 2] += windZ;
+        if (posArr[idx + 1] < 0) {
+          posArr[idx + 1] = 13 + Math.random() * 2;
+          posArr[idx] = (Math.random() - 0.5) * 24;
+          posArr[idx + 2] = (Math.random() - 0.5) * 24;
+        }
+        if (posArr[idx] > 12) posArr[idx] = -12;
+        if (posArr[idx] < -12) posArr[idx] = 12;
+        if (posArr[idx + 2] > 12) posArr[idx + 2] = -12;
+        if (posArr[idx + 2] < -12) posArr[idx + 2] = 12;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // ----- ลูกแก้วหิมะ + รูปภาพลอยเขย่าเหมือนหิมะ + TheeWave -----
+    const globeCanvas = document.getElementById('globeCanvas');
+    const gCtx = globeCanvas.getContext('2d');
+    const globeWishBox = document.getElementById('globeWishBox');
+    const gW = globeCanvas.width;
+    const gH = globeCanvas.height;
+    const cx = gW / 2;
+    const cy = 144;
+    const globeR = 118;
+
+    let globeActive = false;
+
+    const imgUrls = [
+      'https://i.postimg.cc/26GghCTd/d-sin-th-y-ngmi-di-t-ngch-x-6.png',
+      'https://i.postimg.cc/rpX6LnKN/d-sin-th-y-ngmi-di-t-ngch-x-7.png'
+    ];
+    const loadedImgs = imgUrls.map((url) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.src = url;
+      return { img, ready: false };
+    });
+    loadedImgs.forEach((entry) => {
+      entry.img.onload = () => { entry.ready = true; };
+    });
+
+    const gParticles = [];
+    for (let i = 0; i < 116; i++) {
+      const isText = i < 10;
+      const isImg = !isText && i < 16;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = Math.random() * (globeR - 30);
+      const depth = Math.random();
+      gParticles.push({
+        isText,
+        isImg,
+        imgIdx: i % 2,
+        x: cx + Math.cos(angle) * dist,
+        y: cy + Math.sin(angle) * dist,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: 0.25 + depth * 0.6,
+        r: (isText || isImg) ? 0 : 1.5 + depth * 3.8,
+        size: isText ? 6.8 + Math.random() * 2.4 : (isImg ? 38 + Math.random() * 12 : 0),
+        alpha: isText ? 0.8 + Math.random() * 0.16 : (isImg ? 0.9 + Math.random() * 0.1 : 0.35 + depth * 0.6),
+        sway: Math.random() * Math.PI * 2,
+        rot: (Math.random() - 0.5) * 0.4,
+        vRot: (Math.random() - 0.5) * 0.03
+      });
+    }
+
+    function showRandomGlobeWish() {
+      const text = globeBlessings[Math.floor(Math.random() * globeBlessings.length)];
+      globeWishBox.textContent = text;
+      globeWishBox.classList.remove('pop');
+      void globeWishBox.offsetWidth;
+      globeWishBox.classList.add('pop');
+    }
+
+    function triggerShake() {
+      globeCanvas.classList.remove('shaking');
+      void globeCanvas.offsetWidth;
+      globeCanvas.classList.add('shaking');
+
+      gParticles.forEach(p => {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.8 + Math.random() * 5.8;
+        p.vx = Math.cos(ang) * spd;
+        p.vy = -Math.abs(Math.sin(ang) * spd) - 1.6;
+        p.vRot = (Math.random() - 0.5) * 0.16;
+      });
+
+      showRandomGlobeWish();
+    }
+
+    document.getElementById('globeBtn').addEventListener('click', () => {
+      globeModal.classList.add('open');
+      globeActive = true;
+      triggerShake();
+      renderGlobeLoop();
+    });
+
+    document.getElementById('closeGlobeBtn').addEventListener('click', () => {
+      globeModal.classList.remove('open');
+      globeActive = false;
+    });
+
+    globeModal.addEventListener('click', (e) => {
+      if (e.target === globeModal) {
+        globeModal.classList.remove('open');
+        globeActive = false;
+      }
+    });
+
+    document.getElementById('shakeBtn').addEventListener('click', triggerShake);
+    globeCanvas.addEventListener('pointerdown', triggerShake);
+
+    document.getElementById('openAddGlobeBtn').addEventListener('click', () => {
+      addGlobeModal.classList.add('open');
+    });
+    document.getElementById('closeAddGlobeBtn').addEventListener('click', () => {
+      addGlobeModal.classList.remove('open');
+    });
+    addGlobeModal.addEventListener('click', (e) => {
+      if (e.target === addGlobeModal) addGlobeModal.classList.remove('open');
+    });
+
+    // ----- ซิงก์คลังคำอวยพรลูกแก้วออนไลน์แบบเรียลไทม์ (Firestore) -----
+    onSnapshot(
+      collection(db, "globe_blessings"),
+      (snapshot) => {
+        const remoteTexts = [];
+        snapshot.forEach((docSnap) => {
+          const text = (docSnap.data()?.text || "").trim();
+          if (text) remoteTexts.push(text);
+        });
+        globeBlessings.length = 0;
+        defaultGlobeBlessings.forEach((t) => globeBlessings.push(t));
+        remoteTexts.forEach((t) => {
+          if (!globeBlessings.includes(t)) globeBlessings.push(t);
+        });
+      },
+      (err) => {
+        console.error("Firestore globe read error:", err);
+      }
+    );
+
+    document.getElementById('globeWishForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = document.getElementById('globeWishInput').value.trim();
+      if (!text) return;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'กำลังบันทึก...';
+
+      try {
+        await addDoc(collection(db, "globe_blessings"), {
+          text,
+          clientTime: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        document.getElementById('globeWishForm').reset();
+        addGlobeModal.classList.remove('open');
+        globeWishBox.textContent = `เพิ่มคำอวยพรลงคลังออนไลน์แล้ว: "${text}"`;
+      } catch (err) {
+        console.error("Firestore globe write error:", err);
+        globeWishBox.textContent = `บันทึก Firebase ไม่ผ่าน (เช็ก Rules ของ theec-5b660)`;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'ใส่ลงลูกแก้วหิมะ';
+      }
+
+      globeWishBox.classList.remove('pop');
+      void globeWishBox.offsetWidth;
+      globeWishBox.classList.add('pop');
+    });
+
+    function drawMiniPine(ctx, x, y, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      ctx.fillStyle = 'rgba(110, 145, 190, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 22, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const tiers = [
+        { y: 0, w: 22, h: 28, c: '#266d56' },
+        { y: -16, w: 18, h: 24, c: '#308569' },
+        { y: -30, w: 13, h: 20, c: '#3a9b7b' }
+      ];
+      tiers.forEach(t => {
+        ctx.fillStyle = t.c;
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h);
+        ctx.lineTo(-t.w, t.y);
+        ctx.lineTo(t.w, t.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(245, 250, 255, 0.85)';
+        ctx.beginPath();
+        ctx.moveTo(0, t.y - t.h);
+        ctx.lineTo(-t.w * 0.48, t.y - t.h * 0.52);
+        ctx.quadraticCurveTo(0, t.y - t.h * 0.42, t.w * 0.48, t.y - t.h * 0.52);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawSnowman(ctx) {
+      ctx.fillStyle = 'rgba(115, 150, 195, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 72, 42, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyGrad = ctx.createRadialGradient(cx - 10, cy + 36, 4, cx, cy + 44, 34);
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.75, '#e8f1fb');
+      bodyGrad.addColorStop(1, '#bdd2ea');
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 44, 31, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#334155';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 35, 2.8, 0, Math.PI * 2);
+      ctx.arc(cx, cy + 48, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#6b4226';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - 25, cy + 30);
+      ctx.lineTo(cx - 46, cy + 16);
+      ctx.moveTo(cx + 25, cy + 30);
+      ctx.lineTo(cx + 46, cy + 16);
+      ctx.stroke();
+
+      ctx.fillStyle = '#c93838';
+      ctx.beginPath();
+      ctx.roundRect(cx - 21, cy + 10, 42, 10, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(cx + 7, cy + 16, 10, 22, 4);
+      ctx.fill();
+
+      const headGrad = ctx.createRadialGradient(cx - 8, cy - 12, 3, cx, cy - 4, 24);
+      headGrad.addColorStop(0, '#ffffff');
+      headGrad.addColorStop(0.75, '#ebf3fc');
+      headGrad.addColorStop(1, '#c3d6ec');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 4, 21, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(cx - 7, cy - 9, 2.5, 0, Math.PI * 2);
+      ctx.arc(cx + 7, cy - 9, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 4);
+      ctx.lineTo(cx + 15, cy - 1);
+      ctx.lineTo(cx, cy + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(244, 143, 177, 0.45)';
+      ctx.beginPath();
+      ctx.arc(cx - 11.5, cy - 1, 3.6, 0, Math.PI * 2);
+      ctx.arc(cx + 11.5, cy - 1, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 22, 23, 5.2, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(cx - 13.5, cy - 45, 27, 24, 4);
+      ctx.fill();
+      ctx.fillStyle = '#c93838';
+      ctx.fillRect(cx - 13.5, cy - 30, 27, 5);
+    }
+
+    function renderGlobeLoop() {
+      if (!globeActive) return;
+      gCtx.clearRect(0, 0, gW, gH);
+
+      const baseGrad = gCtx.createLinearGradient(cx - 82, 244, cx + 82, 312);
+      baseGrad.addColorStop(0, '#4a2e1d');
+      baseGrad.addColorStop(0.35, '#8c5a3c');
+      baseGrad.addColorStop(0.65, '#6e4228');
+      baseGrad.addColorStop(1, '#3b2316');
+      gCtx.fillStyle = baseGrad;
+      gCtx.beginPath();
+      gCtx.moveTo(cx - 72, 248);
+      gCtx.lineTo(cx + 72, 248);
+      gCtx.quadraticCurveTo(cx + 88, 286, cx + 92, 304);
+      gCtx.quadraticCurveTo(cx, 322, cx - 92, 304);
+      gCtx.quadraticCurveTo(cx - 88, 286, cx - 72, 248);
+      gCtx.closePath();
+      gCtx.fill();
+
+      gCtx.strokeStyle = 'rgba(243, 210, 143, 0.72)';
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.ellipse(cx, 250, 72, 10, 0, 0, Math.PI * 2);
+      gCtx.stroke();
+
+      gCtx.save();
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, globeR, 0, Math.PI * 2);
+      gCtx.clip();
+
+      const skyGrad = gCtx.createRadialGradient(cx + 28, cy - 42, 8, cx, cy, globeR);
+      skyGrad.addColorStop(0, '#3e629c');
+      skyGrad.addColorStop(0.45, '#1e3663');
+      skyGrad.addColorStop(1, '#0d1a33');
+      gCtx.fillStyle = skyGrad;
+      gCtx.fillRect(cx - globeR, cy - globeR, globeR * 2, globeR * 2);
+
+      const now = performance.now() * 0.002;
+      gCtx.fillStyle = 'rgba(255, 245, 214, 0.92)';
+      gCtx.beginPath();
+      gCtx.arc(cx + 42, cy - 52, 13, 0, Math.PI * 2);
+      gCtx.fill();
+      for (let s = 0; s < 14; s++) {
+        const sx = cx + Math.sin(s * 2.1) * 86;
+        const sy = cy - 22 - Math.abs(Math.cos(s * 1.7)) * 78;
+        const sa = 0.35 + Math.abs(Math.sin(now + s)) * 0.6;
+        gCtx.fillStyle = `rgba(255, 248, 220, ${sa})`;
+        gCtx.beginPath();
+        gCtx.arc(sx, sy, 1.5, 0, Math.PI * 2);
+        gCtx.fill();
+      }
+
+      const snowGround = gCtx.createLinearGradient(cx, cy + 52, cx, cy + globeR);
+      snowGround.addColorStop(0, '#f7fbff');
+      snowGround.addColorStop(1, '#c4d8f2');
+      gCtx.fillStyle = snowGround;
+      gCtx.beginPath();
+      gCtx.ellipse(cx, cy + 90, 128, 44, 0, 0, Math.PI * 2);
+      gCtx.fill();
+
+      drawMiniPine(gCtx, cx - 56, cy + 62, 0.95);
+      drawMiniPine(gCtx, cx + 58, cy + 64, 0.85);
+      drawSnowman(gCtx);
+
+      gParticles.forEach(p => {
+        p.vx *= 0.97;
+        p.vy = p.vy * 0.96 + 0.022;
+        if (p.vy > 0.72) p.vy = 0.72;
+        p.vRot *= 0.96;
+
+        p.x += p.vx + Math.sin(now + p.sway) * 0.25;
+        p.y += p.vy;
+        p.rot += p.vRot;
+
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > globeR - 10) {
+          if (p.y > cy + 40) {
+            p.x = cx + (Math.random() - 0.5) * (globeR * 1.4);
+            p.y = cy - globeR + 18 + Math.random() * 20;
+            p.vy = 0.25 + Math.random() * 0.35;
+          } else {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            p.x = cx + nx * (globeR - 10);
+            p.y = cy + ny * (globeR - 10);
+            p.vx *= -0.5;
+          }
+        }
+
+        if (p.isText) {
+          gCtx.save();
+          gCtx.translate(p.x, p.y);
+          gCtx.rotate(p.rot + Math.sin(now + p.sway) * 0.08);
+          gCtx.font = `500 ${p.size}px 'Prompt', sans-serif`;
+          gCtx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+          gCtx.shadowColor = 'rgba(255, 255, 255, 0.65)';
+          gCtx.shadowBlur = 4;
+          gCtx.textAlign = 'center';
+          gCtx.fillText('TheeWave', 0, 0);
+          gCtx.restore();
+        } else if (p.isImg) {
+          const entry = loadedImgs[p.imgIdx];
+          gCtx.save();
+          gCtx.translate(p.x, p.y);
+          gCtx.rotate(p.rot + Math.sin(now + p.sway) * 0.14);
+          gCtx.globalAlpha = p.alpha;
+          if (entry && entry.ready) {
+            const half = p.size / 2;
+            gCtx.drawImage(entry.img, -half, -half, p.size, p.size);
+          } else {
+            gCtx.fillStyle = '#fff8e7';
+            gCtx.beginPath();
+            gCtx.arc(0, 0, p.size * 0.28, 0, Math.PI * 2);
+            gCtx.fill();
+          }
+          gCtx.restore();
+        } else {
+          const flakeGrad = gCtx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
+          flakeGrad.addColorStop(0, `rgba(255, 255, 255, ${p.alpha})`);
+          flakeGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          gCtx.fillStyle = flakeGrad;
+          gCtx.beginPath();
+          gCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          gCtx.fill();
+        }
+      });
+
+      gCtx.restore();
+
+      const rimGrad = gCtx.createRadialGradient(cx - 35, cy - 45, 20, cx, cy, globeR);
+      rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0.24)');
+      rimGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0.02)');
+      rimGrad.addColorStop(0.92, 'rgba(210, 235, 255, 0.28)');
+      rimGrad.addColorStop(1, 'rgba(255, 255, 255, 0.68)');
+      gCtx.fillStyle = rimGrad;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, globeR, 0, Math.PI * 2);
+      gCtx.fill();
+
+      gCtx.save();
+      gCtx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+      gCtx.lineWidth = 7;
+      gCtx.lineCap = 'round';
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, globeR - 14, Math.PI * 1.12, Math.PI * 1.38);
+      gCtx.stroke();
+
+      gCtx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.arc(cx, cy, globeR - 16, Math.PI * 1.44, Math.PI * 1.50);
+      gCtx.stroke();
+      gCtx.restore();
+
+      requestAnimationFrame(renderGlobeLoop);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
