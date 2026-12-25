@@ -552,12 +552,11 @@
   <div id="bg-layer"></div>
   <div id="canvas-container"></div>
 
-  <!-- เพลงพื้นหลังคลอๆ (พยายามเล่นทันทีตั้งแต่เปิดหน้า) -->
+  <!-- เพลงพื้นหลังคลอๆ (ไม่พ่วง AudioContext กันเสียงหาย) -->
   <audio
     id="bgmAudio"
     src="https://www.image2url.com/r2/default/audio/1798171132619-a616ce01-8258-4209-93d7-4d49534fc153.mp3"
     autoplay
-    muted
     loop
     playsinline
     preload="auto"
@@ -681,28 +680,13 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-    // ----- เพลงพื้นหลังคลอๆ (พยายามเล่นทันทีตั้งแต่เปิดหน้า) -----
+    // ----- เพลงพื้นหลังคลอๆ (ไม่พ่วง AudioContext กันเสียงหาย) -----
     const bgmAudio = document.getElementById('bgmAudio');
     const bgmBtn = document.getElementById('bgmBtn');
     const TARGET_VOLUME = 0.28;
     let userMuted = false;
 
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    let audioCtx = null;
-    let gainNode = null;
-    let mediaSource = null;
-
-    function ensureAudioGraph() {
-      if (!AudioCtx || mediaSource) return;
-      try {
-        audioCtx = audioCtx || new AudioCtx();
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = 0.0001;
-        mediaSource = audioCtx.createMediaElementSource(bgmAudio);
-        mediaSource.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-      } catch (_) {}
-    }
+    bgmAudio.volume = TARGET_VOLUME;
 
     function syncBgmUi() {
       const playing = !bgmAudio.paused && !bgmAudio.muted;
@@ -711,25 +695,11 @@
 
     async function startImmediateBgm() {
       if (userMuted) return;
-      ensureAudioGraph();
-
+      bgmAudio.muted = false;
+      bgmAudio.volume = TARGET_VOLUME;
       try {
-        if (audioCtx && audioCtx.state === 'suspended') {
-          await audioCtx.resume();
-        }
-        bgmAudio.muted = false;
-        bgmAudio.volume = TARGET_VOLUME;
         await bgmAudio.play();
-        if (gainNode && audioCtx) {
-          gainNode.gain.cancelScheduledValues(audioCtx.currentTime);
-          gainNode.gain.setTargetAtTime(1, audioCtx.currentTime, 0.08);
-        }
-      } catch (_) {
-        try {
-          bgmAudio.muted = true;
-          await bgmAudio.play();
-        } catch (_) {}
-      }
+      } catch (_) {}
       syncBgmUi();
     }
 
@@ -745,19 +715,26 @@
         bgmAudio.pause();
       } else {
         userMuted = false;
-        await startImmediateBgm();
+        bgmAudio.muted = false;
+        bgmAudio.volume = TARGET_VOLUME;
+        try { await bgmAudio.play(); } catch (_) {}
       }
       syncBgmUi();
     });
 
     const unlockOnce = async () => {
       if (userMuted) return;
-      await startImmediateBgm();
-      if (!bgmAudio.paused && !bgmAudio.muted) {
-        ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach((ev) => {
-          window.removeEventListener(ev, unlockOnce);
-        });
-      }
+      bgmAudio.muted = false;
+      bgmAudio.volume = TARGET_VOLUME;
+      try {
+        await bgmAudio.play();
+        syncBgmUi();
+        if (!bgmAudio.paused && !bgmAudio.muted) {
+          ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach((ev) => {
+            window.removeEventListener(ev, unlockOnce);
+          });
+        }
+      } catch (_) {}
     };
 
     ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'keydown'].forEach((ev) => {
@@ -1342,10 +1319,8 @@
         windBoost = 1.65;
         windBurstTimer = 2.4;
         focusTargetPos = null;
-        showToast('❄ ลมพัดแรง! จดหมายกระจายกลับขึ้นต้นไม้', 2600);
       } else {
         focusTargetPos = null;
-        showToast('✉ รวมจดหมายเป็นวงกลมด้านบนแล้ว', 2200);
       }
     });
 
@@ -1572,7 +1547,6 @@
         const isHighlighted = (env === highlightEnvelope && nowMs < highlightUntil);
 
         if (gatherEnvelopes) {
-          // ตอนกดรวม: ค่อยๆ ลอยขึ้นไปรวมเป็นวงกลมด้านบนแบบช้าๆ
           const ringAngle = (idx / Math.max(envTotal, 1)) * Math.PI * 2 + t * 0.28;
           const ringRadiusX = envTotal > 8 ? 2.25 : 1.75;
           const ringRadiusY = 0.42;
@@ -1594,7 +1568,6 @@
           env.scale.lerp(new THREE.Vector3(0.68, 0.68, 0.68), 0.03);
           d.faceMat.emissiveIntensity = isHighlighted ? 0.75 : 0.28;
         } else {
-          // ตอนปกติ: ลอยใกล้ต้นไม้ขึ้นนิดนึงและโคจรรอบต้นไม้
           if (!isHighlighted) {
             d.angle += (d.speed + windBoost * 0.26) * 0.014;
             d.faceMat.emissiveIntensity = 0.14;
